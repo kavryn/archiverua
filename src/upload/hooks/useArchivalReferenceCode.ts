@@ -62,9 +62,9 @@ export function useArchivalReferenceCode(
   useLayoutEffect(() => {
     onUpdateRef.current = onUpdate;
   });
-  const shouldBootstrapFetchRef = useRef(Boolean(entry.archive && entry.fond));
 
-  const [fetchTick, setFetchTick] = useState(0);
+  // Start at 1 when the entry already has an archive and fond, so names are fetched on mount
+  const [fetchTick, setFetchTick] = useState(() => (entry.archive && entry.fond ? 1 : 0));
   function triggerFetch() { setFetchTick(t => t + 1); }
 
   function handleFondBlur(value: string) {
@@ -86,12 +86,6 @@ export function useArchivalReferenceCode(
     onUpdate({ archive: newArchive });
     triggerFetch();
   }
-
-  useEffect(() => {
-    if (!shouldBootstrapFetchRef.current) return;
-    shouldBootstrapFetchRef.current = false;
-    triggerFetch();
-  }, []);
 
   useEffect(() => {
     if (fetchTick === 0) return;
