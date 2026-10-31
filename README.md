@@ -76,10 +76,12 @@ Build-time variables:
 | `NEXT_PUBLIC_SENTRY_DSN` | *(Optional)* Sentry DSN for error monitoring. If not set during build, Sentry is disabled in the client bundle. Client-side Sentry is tunneled through `/monitoring` on the same origin. |
 
 **Create runtime secrets on Toolforge:**
+
+Leave the value out for secrets: the command then asks for it with hidden input. A value passed as an argument stays in your shell history and is visible to every user of the shared bastion in `ps`. `create` also updates an existing variable.
 ```bash
-toolforge envvars create AUTH_SECRET "..."
-toolforge envvars create AUTH_WIKIMEDIA_ID "..."
-toolforge envvars create AUTH_WIKIMEDIA_SECRET "..."
+toolforge envvars create AUTH_SECRET
+toolforge envvars create AUTH_WIKIMEDIA_ID
+toolforge envvars create AUTH_WIKIMEDIA_SECRET
 toolforge envvars create AUTH_URL "https://wikiarchiver.toolforge.org"
 toolforge envvars create OAUTH_CID "..."
 toolforge envvars create DIRECT_UPLOAD "false"
