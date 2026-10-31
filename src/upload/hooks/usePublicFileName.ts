@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { type FileEntry, type FileNameCheckState } from "../types";
 import { apiFetch } from "@/lib/api-fetch";
 
@@ -87,7 +87,9 @@ export function usePublicFileName(
   onUpdate: (patch: Partial<FileEntry>) => void,
 ) {
   const onUpdateRef = useRef(onUpdate);
-  onUpdateRef.current = onUpdate;
+  useLayoutEffect(() => {
+    onUpdateRef.current = onUpdate;
+  });
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const requestIdRef = useRef(0);

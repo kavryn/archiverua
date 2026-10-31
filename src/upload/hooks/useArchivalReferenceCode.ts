@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { emptyNameState, emptySpravaWikisource, type FileEntry, type NameFieldState, type SpravaWikisourceState } from "../types";
 import { normalizeFond, normalizeOpysSprava } from "../archivalReference";
 import type { Archive } from "@/lib/archives";
@@ -59,7 +59,9 @@ export function useArchivalReferenceCode(
   onUpdate: (patch: Patch) => void
 ) {
   const onUpdateRef = useRef(onUpdate);
-  onUpdateRef.current = onUpdate;
+  useLayoutEffect(() => {
+    onUpdateRef.current = onUpdate;
+  });
   const shouldBootstrapFetchRef = useRef(Boolean(entry.archive && entry.fond));
 
   const [fetchTick, setFetchTick] = useState(0);
