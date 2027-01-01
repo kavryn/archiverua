@@ -1,0 +1,21 @@
+name: Відгук про Вікіархіватор
+description: Повідомити про проблему або запропонувати ідею
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Дякуємо за відгук! Це звернення буде публічним, тому не додавайте особистих даних.
+  - type: textarea
+    id: description
+    attributes:
+      label: Що сталося або що варто покращити?
+      description: Якщо це проблема, опишіть, що ви робили, чого очікували і що побачили натомість.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Посилання на файл або сторінку
+      description: Якщо відгук стосується конкретного файлу на Вікісховищі чи сторінки у Вікіджерелах.
+    validations:
+      required: false
