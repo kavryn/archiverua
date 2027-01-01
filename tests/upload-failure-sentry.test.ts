@@ -17,6 +17,9 @@ import type { FileEntry } from "@/upload/types";
 import { captureEntryUploadFailure, captureUploadFailure } from "@/upload/uploadFailureSentry";
 import type { Archive } from "@/lib/archives";
 
+// vi.mocked() would pick withScope's last overload (scope, callback); the code under test uses the callback-only form
+const withScopeMock = vi.mocked(Sentry.withScope as (callback: (scope: unknown) => void) => unknown);
+
 const ARCHIVE: Archive = {
   name: "Державний архів Івано-Франківської області",
   abbr: "ДАІФО",
@@ -68,7 +71,7 @@ describe("captureUploadFailure", () => {
     expect(Sentry.captureException).toHaveBeenCalledWith(error);
     expect(Sentry.withScope).toHaveBeenCalledOnce();
 
-    const scopeFn = vi.mocked(Sentry.withScope).mock.calls[0][0];
+    const scopeFn = withScopeMock.mock.calls[0][0];
     const scope = { setTag: vi.fn(), setContext: vi.fn() };
     scopeFn(scope);
 
@@ -113,7 +116,7 @@ describe("captureUploadFailure", () => {
       message: "Сесія завершилась",
     });
 
-    const scopeFn = vi.mocked(Sentry.withScope).mock.calls[0][0];
+    const scopeFn = withScopeMock.mock.calls[0][0];
     const scope = { setTag: vi.fn(), setContext: vi.fn() };
     scopeFn(scope);
 
@@ -156,7 +159,7 @@ describe("uploadFile Sentry reporting", () => {
 
     expect(Sentry.captureException).toHaveBeenCalledWith(assemblyError);
 
-    const scopeFn = vi.mocked(Sentry.withScope).mock.calls.at(-1)?.[0];
+    const scopeFn = withScopeMock.mock.calls.at(-1)?.[0];
     expect(scopeFn).toBeTypeOf("function");
 
     const scope = { setTag: vi.fn(), setContext: vi.fn() };

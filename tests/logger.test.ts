@@ -12,6 +12,9 @@ vi.mock("@sentry/nextjs", () => ({
 import * as Sentry from "@sentry/nextjs";
 import { logWarning } from "@/lib/logger";
 
+// vi.mocked() would pick withScope's last overload (scope, callback); the code under test uses the callback-only form
+const withScopeMock = vi.mocked(Sentry.withScope as (callback: (scope: unknown) => void) => unknown);
+
 describe("logWarning", () => {
   beforeEach(() => {
     vi.mocked(Sentry.captureMessage).mockClear();
@@ -26,7 +29,7 @@ describe("logWarning", () => {
   it("sets scope tag and context when context is provided", () => {
     logWarning("my-tag", "msg", { ctx: 1 });
     expect(Sentry.withScope).toHaveBeenCalledOnce();
-    const scopeFn = vi.mocked(Sentry.withScope).mock.calls[0][0];
+    const scopeFn = withScopeMock.mock.calls[0][0];
     const scope = { setTag: vi.fn(), setContext: vi.fn() };
     scopeFn(scope);
     expect(scope.setTag).toHaveBeenCalledWith("tag", "my-tag");
@@ -35,7 +38,7 @@ describe("logWarning", () => {
 
   it("does not call setContext when context is omitted", () => {
     logWarning("my-tag", "msg");
-    const scopeFn = vi.mocked(Sentry.withScope).mock.calls[0][0];
+    const scopeFn = withScopeMock.mock.calls[0][0];
     const scope = { setTag: vi.fn(), setContext: vi.fn() };
     scopeFn(scope);
     expect(scope.setContext).not.toHaveBeenCalled();

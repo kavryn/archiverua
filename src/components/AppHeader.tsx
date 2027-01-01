@@ -18,7 +18,8 @@ export default function AppHeader() {
             <XMarkIcon className="hidden h-6 w-6 group-data-[open]:block" aria-hidden="true" />
           </DisclosureButton>
 
-          {/* Logo */}
+          {/* Logo — a plain <a> like NavLinks: a full page load that also resets the upload wizard */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/" className="flex items-center gap-2 text-xl sm:text-3xl font-semibold tracking-tight text-black">
             <LogoIcon className="h-6 sm:h-8 w-auto" />
             Вікіархіватор

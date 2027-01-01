@@ -31,11 +31,15 @@ toolforge build start \
   --envvar NEXT_PUBLIC_SENTRY_DSN="https://...@sentry.io/..." \
   https://github.com/kavryn/archiverua.git
 
-# 5. Start webservice using the pre-built image
-toolforge webservice buildservice start
+# 5. Copy the webservice settings (image type, resources, health check) to the tool's home,
+# where `toolforge webservice` reads them from
+curl -fsSL -o ~/service.template https://raw.githubusercontent.com/kavryn/archiverua/main/service.template
 
-# 6. Check logs
-toolforge webservice buildservice logs
+# 6. Start webservice using the pre-built image
+toolforge webservice start
+
+# 7. Check logs
+toolforge webservice logs
 ```
 
 ### Updating
@@ -46,8 +50,10 @@ toolforge build start \
   --envvar NEXT_PUBLIC_SENTRY_DSN="https://...@sentry.io/..." \
   https://github.com/kavryn/archiverua.git
 # Restart service
-toolforge webservice buildservice restart
+toolforge webservice restart
 ```
+
+If [service.template](service.template) changed, copy it to `~/service.template` again (step 5 above) and apply it with `toolforge webservice stop && toolforge webservice start`.
 
 ### Updating environment variables / Secrets
 
@@ -70,10 +76,12 @@ Build-time variables:
 | `NEXT_PUBLIC_SENTRY_DSN` | *(Optional)* Sentry DSN for error monitoring. If not set during build, Sentry is disabled in the client bundle. Client-side Sentry is tunneled through `/monitoring` on the same origin. |
 
 **Create runtime secrets on Toolforge:**
+
+Leave the value out for secrets: the command then asks for it with hidden input. A value passed as an argument stays in your shell history and is visible to every user of the shared bastion in `ps`. `create` also updates an existing variable.
 ```bash
-toolforge envvars create AUTH_SECRET "..."
-toolforge envvars create AUTH_WIKIMEDIA_ID "..."
-toolforge envvars create AUTH_WIKIMEDIA_SECRET "..."
+toolforge envvars create AUTH_SECRET
+toolforge envvars create AUTH_WIKIMEDIA_ID
+toolforge envvars create AUTH_WIKIMEDIA_SECRET
 toolforge envvars create AUTH_URL "https://wikiarchiver.toolforge.org"
 toolforge envvars create OAUTH_CID "..."
 toolforge envvars create DIRECT_UPLOAD "false"

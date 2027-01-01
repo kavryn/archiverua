@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { emptyNameState, emptySpravaWikisource, type FileEntry, type NameFieldState, type SpravaWikisourceState } from "../types";
 import { normalizeFond, normalizeOpysSprava } from "../archivalReference";
 import type { Archive } from "@/lib/archives";
@@ -59,10 +59,12 @@ export function useArchivalReferenceCode(
   onUpdate: (patch: Patch) => void
 ) {
   const onUpdateRef = useRef(onUpdate);
-  onUpdateRef.current = onUpdate;
-  const shouldBootstrapFetchRef = useRef(Boolean(entry.archive && entry.fond));
+  useLayoutEffect(() => {
+    onUpdateRef.current = onUpdate;
+  });
 
-  const [fetchTick, setFetchTick] = useState(0);
+  // Start at 1 when the entry already has an archive and fond, so names are fetched on mount
+  const [fetchTick, setFetchTick] = useState(() => (entry.archive && entry.fond ? 1 : 0));
   function triggerFetch() { setFetchTick(t => t + 1); }
 
   function handleFondBlur(value: string) {
@@ -84,12 +86,6 @@ export function useArchivalReferenceCode(
     onUpdate({ archive: newArchive });
     triggerFetch();
   }
-
-  useEffect(() => {
-    if (!shouldBootstrapFetchRef.current) return;
-    shouldBootstrapFetchRef.current = false;
-    triggerFetch();
-  }, []);
 
   useEffect(() => {
     if (fetchTick === 0) return;

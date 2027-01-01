@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # A newer push to the same PR makes the running check pointless; runs on main always finish
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  check:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # Same Node major as Toolforge: both read engines.node from package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - run: npm test
+
+      # The same production build that Toolforge runs; without NEXT_PUBLIC_SENTRY_DSN Sentry is just disabled
+      - run: npm run build
+
+      # Same command as the heroku/nodejs buildpack: the Toolforge image has no devDependencies
+      - run: npm prune --omit=dev --include=prod
+
+      # Toolforge only routes traffic to the app once its health check responds. The registry is
+      # unreachable so the server cannot hide a missing package by installing it on boot.
+      - name: Start the server as Toolforge does
+        env:
+          PORT: 8000
+          AUTH_SECRET: ci-only
+          AUTH_URL: http://localhost:8000
+          npm_config_registry: http://127.0.0.1:9
+          npm_config_fetch_retries: 0
+        run: |
+          npm start > server.log 2>&1 &
+          curl -fsS --retry 30 --retry-delay 1 --retry-connrefused "http://localhost:$PORT/api/healthz" \
+            && result=0 || result=1
+          echo && cat server.log
+          exit $result
