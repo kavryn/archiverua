@@ -1,7 +1,9 @@
-import type { NextConfig } from "next";
+// Plain JS on purpose: `next start` needs TypeScript to load next.config.ts, and
+// the Toolforge image has no devDependencies, so it would run npm install on boot.
 import { withSentryConfig } from "@sentry/nextjs";
 
-const nextConfig: NextConfig = {
+/** @type {import("next").NextConfig} */
+const nextConfig = {
   experimental: {
     serverActions: {
       allowedOrigins: ["wikiarchiver.toolforge.org"],
