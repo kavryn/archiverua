@@ -42,3 +42,22 @@ jobs:
 
       # The same production build that Toolforge runs; without NEXT_PUBLIC_SENTRY_DSN Sentry is just disabled
       - run: npm run build
+
+      # Same command as the heroku/nodejs buildpack: the Toolforge image has no devDependencies
+      - run: npm prune --omit=dev --include=prod
+
+      # Toolforge only routes traffic to the app once its health check responds. The registry is
+      # unreachable so the server cannot hide a missing package by installing it on boot.
+      - name: Start the server as Toolforge does
+        env:
+          PORT: 8000
+          AUTH_SECRET: ci-only
+          AUTH_URL: http://localhost:8000
+          npm_config_registry: http://127.0.0.1:9
+          npm_config_fetch_retries: 0
+        run: |
+          npm start > server.log 2>&1 &
+          curl -fsS --retry 30 --retry-delay 1 --retry-connrefused "http://localhost:$PORT/api/healthz" \
+            && result=0 || result=1
+          echo && cat server.log
+          exit $result
