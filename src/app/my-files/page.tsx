@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import AppFooter from "@/components/AppFooter";
 import AppHeader from "@/components/AppHeader";
 import { wikicommons } from "@/lib/wikimedia";
 import { redirect } from "next/navigation";
@@ -58,6 +59,7 @@ export default async function MyFilesPage() {
           </ul>
         )}
       </main>
+      <AppFooter />
     </div>
   );
 }

@@ -36,6 +36,7 @@ export default async function Home() {
             <UploadGateNotice availableFrom={availableFrom} />
           )}
         </main>
+        <AppFooter />
       </div>
     );
   }
