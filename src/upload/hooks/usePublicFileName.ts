@@ -30,6 +30,16 @@ export function getStrictFileNameDateLabel(entry: Pick<FileEntry, "dateMode" | "
   return from === to ? from : `${from}-${to}`;
 }
 
+// Mirrors how MediaWiki canonicalizes titles: bidi marks are dropped and any run of whitespace
+// or underscores becomes a single space. Commons rejects the final upload commit with a
+// "badfilename" warning when the submitted name differs from its canonical form.
+function normalizeFileName(name: string): string {
+  return name
+    .replace(/[\u200E\u200F\u202A-\u202E]/g, "")
+    .replace(/[\s_\u180E]+/g, " ")
+    .trim();
+}
+
 export function buildAutoFileName(entry: FileEntry): string {
   if (!entry.archive || !entry.fond || !entry.opys || !entry.sprava) return "";
   const ext = entry.file.name.split(".").pop() ?? "pdf";
@@ -42,12 +52,13 @@ export function buildAutoFileName(entry: FileEntry): string {
 //   const truncated = spravaName.slice(0, Math.max(0, maxNameLen));
   const truncated = spravaName;
   const raw = [reference, dateLabel, truncated].filter(Boolean).join(". ") + suffix;
-  return raw.replace(/[:/\\]/g, "");
+  // Normalize last: removing a character from "a / b" leaves two adjacent spaces.
+  return normalizeFileName(raw.replace(/[:/\\]/g, ""));
 }
 
 export function getEffectiveFileName(entry: FileEntry): string {
-  if (entry.fileNameEdited && entry.fileName.trim() !== "") {
-    const name = entry.fileName.trim();
+  const name = normalizeFileName(entry.fileName);
+  if (entry.fileNameEdited && name !== "") {
     const ext = entry.file.name.split(".").pop() ?? "";
     if (ext && !name.toLowerCase().endsWith(`.${ext.toLowerCase()}`)) {
       return `${name}.${ext}`;
